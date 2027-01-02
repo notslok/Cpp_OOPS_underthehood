@@ -1,3 +1,12 @@
+/*
+    [Observation:]
+    Pass-by-ref and Pass-by-Ptr show almost same performance on benchmarking, with Pass-by-ref edging slightly
+    ahead with better results on certain metrics - like dTLB walks** and # of instructions.
+
+    **dTLB walk -> a.k.a Data Translation Lookaside Buffer Walk is the hardware process of traversing multi-level page tables in memory
+                  to translate a virtual data address into physical address after data TLB miss.
+*/
+
 #include <benchmark/benchmark.h>
 
 struct Buffer {
@@ -18,6 +27,15 @@ void processByRef(Buffer& buf)
 {
     sink = buf.data[0];
 }
+
+// Pass-by-pointer (no copy)
+void processByPtr(Buffer* buf)
+{
+    if(buf == nullptr) return;
+
+    sink = buf->data[0];
+}
+
 
 // Benchmark: pass by value
 static void BM_ProcessByValue(benchmark::State& state)
@@ -44,3 +62,18 @@ static void BM_ProcessByRef(benchmark::State& state)
     }
 }
 BENCHMARK(BM_ProcessByRef);
+
+// BenchMark: pass by pointer
+static void BM_ProcessByPtr(benchmark::State& state)
+{
+    Buffer buf{};
+    buf.data[0] = 42;
+
+    for(auto _ : state)
+    {
+        processByPtr(&buf);
+    }
+}
+BENCHMARK(BM_ProcessByPtr);
+
+BENCHMARK_MAIN();

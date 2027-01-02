@@ -6,8 +6,11 @@ struct Buffer {
     int data[5];
 };
 
-void processByRef(Buffer& buf)
+void processByRef(Buffer& buf) // Lvalue reference <T&>
 {
+
+    // ---- No need to check for any invalid refs, as references are merely an alias to already existing valid object - the compiler takes care of the validity check ------
+
     std::cout << "[processByRef]\n";
     std::cout << "  Address of buf        : " << &buf << '\n';
     std::cout << "  Address of buf.data[0]: " << &buf.data[0] << '\n';
