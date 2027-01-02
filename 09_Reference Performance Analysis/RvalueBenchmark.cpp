@@ -19,6 +19,11 @@ void processByRvalueRef(HeavyArray&& arr)
     benchmark::DoNotOptimize(arr.data[0]);
 }
 
+void processByPointer(HeavyArray* arr)
+{
+    benchmark::DoNotOptimize(arr->data[0]);
+}
+
 static void BM_Copy_Array(benchmark::State& state)
 {
     for (auto _ : state)
@@ -39,4 +44,14 @@ static void BM_RvalueRef_Array(benchmark::State& state)
 }
 BENCHMARK(BM_RvalueRef_Array);
 
+static void BM_PassToPointer_Array(benchmark::State& state)
+{
+    for (auto _ : state)
+    {
+        HeavyArray arr{};
+        processByPointer(&arr);
+    }
+}
+BENCHMARK(BM_PassToPointer_Array);
 
+BENCHMARK_MAIN();
